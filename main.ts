@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const JOKE_MAX_LEN = 140;
@@ -21,12 +21,13 @@ function verifyJokeLength(joke: string): void {
 
 function emitBatteryJoke(): void {
   verifyJokeLength(BATTERY_JOKE);
-  const dir = process.env.OUTPUT_DIR ?? "/output";
-  mkdirSync(dir, { recursive: true, mode: 0o755 });
+  const dir = process.env.MAKEFUN_OUTPUT_DIR ?? process.env.OUTPUT_DIR ?? "/output";
+  if (!existsSync(dir)) {
+    mkdirSync(dir, { recursive: true, mode: 0o755 });
+  }
   const file = join(dir, "entry.txt");
   writeFileSync(file, BATTERY_JOKE, { encoding: "utf8", mode: 0o644 });
   if (process.platform !== "win32") {
-    chmodSync(dir, 0o755);
     chmodSync(file, 0o644);
   }
 }
